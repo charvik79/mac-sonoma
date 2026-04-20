@@ -682,6 +682,16 @@
     overflow:hidden;
     box-shadow:0 20px 60px rgba(0,0,0,0.6);
   }
+   /* Calculator */
+        .calc-display {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 48px;
+            text-align: right;
+            margin-bottom: 20px;
+            font-weight: 300;
+        }
   .spotlight-input-row{
     display:flex;align-items:center;padding:12px 16px;gap:10px;
     border-bottom:0.5px solid var(--border);
@@ -878,9 +888,124 @@
     width:16px;height:16px;cursor:se-resize;
     background:transparent;
   }
+
+  #login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+        }
+
+        .login-container {
+            text-align: center;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            padding: 50px 40px;
+            border-radius: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            width: 360px;
+        }
+
+        .login-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 50px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .login-title {
+            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .login-subtitle {
+            margin-bottom: 30px;
+            opacity: 0.8;
+            font-size: 14px;
+        }
+
+        .login-input {
+            padding: 14px 20px;
+            font-size: 16px;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            color: white;
+            outline: none;
+            margin: 10px 0;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .login-input:focus {
+            border-color: #007aff;
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.3);
+        }
+
+        .login-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .login-btn {
+            padding: 14px 30px;
+            background: #007aff;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            background: #0051d5;
+            box-shadow: 0 5px 20px rgba(0,122,255,0.4);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-hint {
+            margin-top: 20px;
+            opacity: 0.6;
+            font-size: 12px;
+        }
+
+        .login-error {
+            color: #ff3b30;
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 20px;
+        }
 </style>
 </head>
 <body>
+  <div class="dock-icon" onclick="openApp('calculator')">
+                    <span>🧮</span>
+                    <p>Calculator</p>
+                </div>
 
 <!-- WALLPAPER -->
 <div id="wallpaper">
@@ -945,6 +1070,19 @@
     <div class="menubar-icon" onclick="toggleNotifPanel()">🔔</div>
   </div>
 </div>
+
+<!-- LOGIN SCREEN - SIMPLE AND WORKING -->
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="login-avatar">👤</div>
+            <h2 class="login-title">macOS Web user charvik</h2>
+            <p class="login-subtitle">Welcome back charvik</p>
+            <input type="password" class="login-input" placeholder="Enter Password" id="login-password" value="">
+            <div class="login-error" id="login-error"></div>
+            <button class="login-btn" id="login-button">Sign In</button>
+            <p class="login-hint">Click "Sign In" to enter (any password works)</p>
+        </div>
+    </div>
 
 <!-- DROPDOWN MENUS -->
 <div class="menu-dropdown" id="apple-menu" style="left:8px;">
@@ -1806,6 +1944,87 @@ function dockClick(el,id){
     focusWindow(win);
   }
 }
+
+// Calculator
+        let calcValue = '0';
+        function calcInput(value) {
+            const display = document.getElementById('calc-display');
+            if (!display) return;
+            
+            if (value === 'C') calcValue = '0';
+            else if (value === '=') {
+                try { calcValue = eval(calcValue.replace('×', '*').replace('÷', '/')).toString(); }
+                catch { calcValue = 'Error'; }
+            } else if (value === '⌫') calcValue = calcValue.slice(0, -1) || '0';
+            else {
+                if (calcValue === '0' || calcValue === 'Error') calcValue = '';
+                calcValue += value;
+            }
+            display.textContent = calcValue;
+        }
+        // Make login function globally available and working
+        window.login = function() {
+            const password = document.getElementById('login-password').value;
+            const errorEl = document.getElementById('login-error');
+            
+            if (password.length > 0) {
+                errorEl.textContent = '';
+                // Hide login screen
+                document.getElementById('login-screen').style.display = 'none';
+                // Show desktop
+                document.getElementById('desktop').style.display = 'block';
+                // Initialize desktop
+                initializeDesktop();
+            } else {
+                errorEl.textContent = 'Please enter any password';
+            }
+        };
+
+        // Set up login button click
+        document.addEventListener('DOMContentLoaded', function() {
+            // Login button click
+            document.getElementById('login-button').addEventListener('click', login);
+            
+            // Password input enter key
+            document.getElementById('login-password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    login();
+                }
+            });
+            
+            // Auto-focus password field
+            document.getElementById('login-password').focus();
+        });
+
+        // Global state
+        let windows = [];
+        let zIndexCounter = 200;
+        let editorInstances = {};
+
+        function logout() {
+            windows.forEach(w => closeWindow(w.id));
+            document.getElementById('desktop').style.display = 'none';
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error').textContent = '';
+            document.getElementById('login-password').focus();
+        }
+        // Browser Navigation
+        function browserNavigate(action) {
+            const frame = document.getElementById('browser-frame');
+            const urlInput = document.getElementById('browser-url');
+            
+            if (action === 'go' && urlInput) {
+                let url = urlInput.value;
+                if (!url.startsWith('http')) url = 'https://' + url;
+                frame.src = url;
+            } else if (action === 'refresh') {
+                frame.src = frame.src;
+            }
+        }
+
+
+
 
 // ===================== DRAG WINDOWS =====================
 document.querySelectorAll('.titlebar').forEach(tb=>{
